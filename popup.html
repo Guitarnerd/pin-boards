@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pin Boards</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Pin Boards</h1>
+  <textarea id="urls" rows="3" placeholder="Paste image link(s), one per line"></textarea>
+
+  <label for="board">Board</label>
+  <select id="board"></select>
+  <input id="newName" class="hidden" placeholder="New board name">
+
+  <input id="note" placeholder="Note (optional)">
+
+  <button id="save" class="primary">Pin it</button>
+  <div id="status" role="status"></div>
+
+  <button id="open" class="link">Open my boards →</button>
+  <p class="hint">Tip: right-click any image on a page → <b>Pin image to board</b>.</p>
+
+  <script src="store.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

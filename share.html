@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c2410c">
+<title>Pin it · Pin Boards</title>
+<link rel="icon" href="icons/32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="popup.css">
+<style>
+  body { width: auto; max-width: 520px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 24px; gap: 10px; font-size: 15px; }
+  h1 { font-size: 20px; }
+  textarea, select, input { padding: 10px 12px; font-size: 16px; }
+  .primary { padding: 12px; font-size: 16px; }
+  .previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  .previews img { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; background: var(--field); display: block; }
+  .previews .bad { opacity: .35; }
+  .warn { font-size: 13px; color: var(--err); margin: 0; }
+  .muted { font-size: 13px; color: var(--muted); margin: 0; word-break: break-all; }
+</style>
+</head>
+<body>
+  <h1>Pin it</h1>
+  <div id="previews" class="previews"></div>
+  <p id="warn" class="warn hidden"></p>
+  <p id="sourceLine" class="muted hidden"></p>
+
+  <label for="urls">Image links</label>
+  <textarea id="urls" rows="2" placeholder="Paste image link(s)"></textarea>
+
+  <label for="board">Board</label>
+  <select id="board"></select>
+  <input id="newName" class="hidden" placeholder="New board name">
+
+  <input id="note" placeholder="Note (optional)">
+
+  <button id="save" class="primary">Pin it</button>
+  <div id="status" role="status"></div>
+  <button id="open" class="link">Open my boards →</button>
+
+  <script src="store.js"></script>
+  <script src="sync.js"></script>
+  <script src="share.js"></script>
+</body>
+</html>
