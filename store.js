@@ -135,17 +135,40 @@ const Store = (() => {
   }
   const dataChanged = keys => keys.some(k => k === 'boards' || k === 'pins' || k === 'deleted');
 
+  // Image-search viewer and redirect links hide the real image inside a query
+  // parameter (Google's imgres?imgurl=…, Bing's mediaurl=…, DuckDuckGo's iu=…).
+  // Returns { image, source }: the real image URL and, if known, its page.
+  const IMAGE_PARAMS = ['imgurl', 'mediaurl', 'img_url', 'iu', 'iai', 'image_url', 'imageurl', 'image'];
+  const SOURCE_PARAMS = ['imgrefurl', 'purl', 'refurl', 'source', 'ref'];
+  const REDIRECT_PARAMS = ['q', 'url', 'u', 'uddg', 'target'];
+  function unwrapLink(url, depth = 0) {
+    let u;
+    try { u = new URL(url); } catch { return { image: url, source: '' }; }
+    const p = u.searchParams;
+    const isUrl = v => /^https?:\/\//i.test(v || '');
+    const image = IMAGE_PARAMS.map(k => p.get(k)).find(isUrl);
+    if (image) {
+      return { image: unwrapLink(image, depth + 1).image, source: SOURCE_PARAMS.map(k => p.get(k)).find(isUrl) || '' };
+    }
+    // Plain redirect wrappers (google.com/url?q=…, l.facebook.com/l.php?u=…).
+    const isRedirect = /^\/(url|l\.php|link|redirect|out)\b/i.test(u.pathname) || /^l\./i.test(u.hostname) || /duckduckgo\.com$/i.test(u.hostname);
+    const target = isRedirect && REDIRECT_PARAMS.map(k => p.get(k)).find(isUrl);
+    if (target && depth < 3) return unwrapLink(target, depth + 1);
+    return { image: url, source: '' };
+  }
+
   // Pulls every http(s) or data:image URL out of a blob of pasted text.
   function parseUrls(text) {
     return (text || '')
       .split(/[\s,]+/)
       .map(s => s.trim().replace(/^["'<(]+|[>"')]+$/g, ''))
-      .filter(s => /^https?:\/\/\S+$/i.test(s) || /^data:image\//i.test(s));
+      .filter(s => /^https?:\/\/\S+$/i.test(s) || /^data:image\//i.test(s))
+      .map(s => /^data:/i.test(s) ? s : unwrapLink(s).image);
   }
 
   return {
     get, set, update, getKey, setKey, uid, stamp, sortBoards, addBoard, addPins, edit,
     removePin, restorePin, removeBoard, getLast, setLast, takePending, clearPending,
-    onChange, dataChanged, parseUrls, isExtension: !!area,
+    onChange, dataChanged, parseUrls, unwrapLink, isExtension: !!area,
   };
 })();

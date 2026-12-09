@@ -24,6 +24,8 @@ async function fillBoards() {
   toggleNew();
 }
 
+const isGoogle = u => /(^|\.)google\.[a-z.]+$|^share\.google$|^goo\.gl$/i.test((() => { try { return new URL(u).hostname; } catch { return ''; } })());
+
 // Shows thumbnails of what will be pinned and warns about links that aren't images.
 function renderPreviews() {
   const box = $('#previews');
@@ -46,7 +48,9 @@ function renderPreviews() {
       img.classList.add('bad');
       bad++;
       warn.textContent = (bad === urls.length && !files.length)
-        ? 'That link is a web page, not an image. In Chrome, long-press the picture itself and choose “Share image”, or copy the image link instead.'
+        ? (urls.some(isGoogle)
+          ? 'Google shared a link to its results page, not the picture. Tap the image in Google so it opens big, then long-press the big picture and choose “Share image”.'
+          : 'That link is a web page, not an image. Long-press the picture itself and choose “Share image”, or copy the image address instead.')
         : 'Some links didn’t load as images. They’ll show as “Image didn’t load” if you pin them.';
       warn.classList.remove('hidden');
     };
@@ -64,11 +68,16 @@ async function readShared() {
     const r = await inbox.match(f.key);
     if (r) files.push(new File([await r.blob()], f.name || 'image', { type: f.type }));
   }
-  const links = Store.parseUrls([meta.url, meta.text, meta.title].join(' '));
+  const sharedText = [meta.url, meta.text, meta.title].join(' ');
+  const links = Store.parseUrls(sharedText);
+  // Image-search links (Google's imgres?imgurl=…) also name the page the image is on.
+  const raw = sharedText.split(/\s+/).filter(s => /^https?:\/\//i.test(s));
+  const fromSearch = raw.map(u => Store.unwrapLink(u).source).find(Boolean);
   if (files.length) {
     // An image was shared; any link that came with it is the page it came from.
-    sourceUrl = links[0] || '';
+    sourceUrl = fromSearch || raw[0] || '';
   } else {
+    sourceUrl = fromSearch || '';
     $('#urls').value = links.join('\n');
   }
   if (sourceUrl) { $('#sourceLine').textContent = 'From ' + sourceUrl; $('#sourceLine').classList.remove('hidden'); }
